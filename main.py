@@ -108,7 +108,7 @@ from sklearn.model_selection import cross_val_score
 # tập test chỉ dùng 1 lần duy nhất ở cuối để chấm điểm
 print("\n--- ĐANG CHẠY MÔ HÌNH 2: KNN (chờ khoảng 1-3 phút) ---")
 
-danh_sach_k = [1, 3, 5, 7, 9, 11, 13, 15]
+danh_sach_k = [1, 3, 5, 7, 9, 11, 13, 15, 17, 21, 25, 31]
 danh_sach_diem_cv = []  # lưu điểm trung bình của từng k
 
 for k in danh_sach_k:
