@@ -63,7 +63,7 @@ def huan_luyen_mo_hinh():
     # ---------- Mô hình 2: KNN ----------
     # [CẬP NHẬT] Chọn k bằng cross-validation trên tập Train (thay vì gán cứng k=15)
     # Danh sách k được mở rộng để thấy được đỉnh của đường cong
-    danh_sach_k = [5, 9, 11, 13, 15, 17, 21, 25, 31]
+    danh_sach_k = [1, 3, 5, 7, 9, 11, 13, 15, 17, 21, 25, 31]
     diem_cv = []
     for k in danh_sach_k:
         diem_5_lan = cross_val_score(
