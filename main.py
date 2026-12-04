@@ -208,7 +208,8 @@ plt.ylim(0, 100)
 plt.ylabel('Điểm (%)')
 plt.title('So sánh 3 mô hình trên tập Adult Census Income')
 plt.axhline(diem_co_so * 100, color='gray', linestyle=':', label='Mốc: đoán toàn bộ <=50K')
-plt.legend()
+plt.legend(loc='upper center', bbox_to_anchor=(0.5, -0.08), ncol=3, frameon=False)
+plt.tight_layout()
 
 # Ghi số lên đầu mỗi cột cho dễ đọc
 for cot in list(cot_acc) + list(cot_f1):
@@ -251,7 +252,7 @@ plt.figure(figsize=(9, 6))
 top = pd.concat([he_so.head(8), he_so.tail(8)])
 plt.barh(top.index, top.values, color=['#C44E52' if v < 0 else '#55A868' for v in top.values])
 plt.xlabel('Hệ số Logistic Regression')
-plt.title('16 đặc trưng ảnh hưởng mạnh nhất đến thu nhập >50K')
+plt.title('8 hệ số dương và 8 hệ số âm lớn nhất của Logistic Regression')
 plt.axvline(0, color='black', linewidth=0.8)
 plt.tight_layout()
 plt.savefig('bieu_do_4_he_so_lor.png', dpi=300)
