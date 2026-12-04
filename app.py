@@ -52,16 +52,16 @@ def huan_luyen_mo_hinh():
     X_train[cot_so] = scaler.fit_transform(X_train[cot_so])
     X_test[cot_so] = scaler.transform(X_test[cot_so])
 
-    # [MỚI] Mốc so sánh: đoán toàn bộ là <=50K
+    # Mốc so sánh: đoán toàn bộ là <=50K
     diem_co_so = (y_test == 0).mean()
 
-    # ---------- Mô hình 1: Logistic Regression ----------
+    #  Mô hình 1: Logistic Regression 
     model_lor = LogisticRegression(max_iter=1000, random_state=42)
     model_lor.fit(X_train, y_train)
     du_doan_lor = model_lor.predict(X_test)
 
-    # ---------- Mô hình 2: KNN ----------
-    # [CẬP NHẬT] Chọn k bằng cross-validation trên tập Train (thay vì gán cứng k=15)
+    #  Mô hình 2: KNN 
+    # Chọn k bằng cross-validation trên tập Train (thay vì gán cứng k=15)
     # Danh sách k được mở rộng để thấy được đỉnh của đường cong
     danh_sach_k = [1, 3, 5, 7, 9, 11, 13, 15, 17, 21, 25, 31]
     diem_cv = []
@@ -77,8 +77,8 @@ def huan_luyen_mo_hinh():
     model_knn.fit(X_train, y_train)
     du_doan_knn = model_knn.predict(X_test)
 
-    # ---------- Mô hình 3: MLP ----------
-    # [CẬP NHẬT] max_iter tăng từ 30 lên 300 cho mạng đủ thời gian học
+    # Mô hình 3: MLP
+    # max_iter tăng từ 30 lên 300 cho mạng đủ thời gian học
     model_mlp = MLPClassifier(
         hidden_layer_sizes=(64, 32), activation='relu',
         max_iter=300, early_stopping=True, random_state=42
@@ -86,7 +86,7 @@ def huan_luyen_mo_hinh():
     model_mlp.fit(X_train, y_train)
     du_doan_mlp = model_mlp.predict(X_test)
 
-    # [MỚI] Gom điểm Accuracy và F1 lớp >50K của 3 mô hình vào một bảng
+    # Gom điểm Accuracy và F1 lớp >50K của 3 mô hình vào một bảng
     ten_knn = f"KNN (k={k_tot_nhat})"
     bang_diem = pd.DataFrame({
         'Mô hình': ["MLP - Mạng nơ-ron", "Logistic Regression", ten_knn],
@@ -102,7 +102,7 @@ def huan_luyen_mo_hinh():
         ]
     })
 
-    # [MỚI] Hệ số Logistic Regression: 8 đặc trưng tăng và 8 đặc trưng giảm khả năng thu nhập cao nhất
+    # Hệ số Logistic Regression: 8 đặc trưng tăng và 8 đặc trưng giảm khả năng thu nhập cao nhất
     he_so = pd.Series(model_lor.coef_[0], index=X.columns).sort_values()
     he_so_noi_bat = pd.concat([he_so.head(8), he_so.tail(8)])
 
@@ -126,11 +126,11 @@ def huan_luyen_mo_hinh():
 
 data = huan_luyen_mo_hinh()
 
-# ================= GIAO DIỆN TRANG WEB =================
+# GIAO DIỆN TRANG WEB 
 st.title("💰 Demo Dự đoán Thu nhập (>50K USD/năm)")
 st.caption("Đề tài cuối kỳ: Adult Census Income Classification")
 
-# [MỚI] Phần đánh giá mô hình, thu gọn mặc định để không chiếm chỗ của form nhập liệu
+# Phần đánh giá mô hình, thu gọn mặc định để không chiếm chỗ của form nhập liệu
 with st.expander("📊 Xem đánh giá chất lượng 3 mô hình (trên tập Test)"):
     st.dataframe(data["bang_diem"], hide_index=True, use_container_width=True)
     st.caption(
@@ -138,10 +138,10 @@ with st.expander("📊 Xem đánh giá chất lượng 3 mô hình (trên tập 
         f"{data['diem_co_so'] * 100:.2f}% nhưng F1 lớp >50K bằng 0. "
         f"Vì dữ liệu mất cân bằng nên cần nhìn cả F1 của lớp >50K, không chỉ accuracy."
     )
-    # [CẬP NHẬT] Tiêu đề đúng với cách chọn: 8 hệ số dương lớn nhất + 8 hệ số âm lớn nhất
+    # Tiêu đề đúng với cách chọn: 8 hệ số dương lớn nhất + 8 hệ số âm lớn nhất
     st.markdown("**8 đặc trưng làm tăng và 8 đặc trưng làm giảm khả năng thu nhập >50K nhiều nhất (hệ số Logistic Regression)**")
     st.caption("Thanh xanh: làm tăng khả năng thu nhập >50K. Thanh đỏ: làm giảm.")
-    # [CẬP NHẬT] Thanh ngang, sắp xếp theo giá trị, hiện đủ tên đặc trưng (thay cho st.bar_chart)
+    # Thanh ngang, sắp xếp theo giá trị, hiện đủ tên đặc trưng (thay cho st.bar_chart)
     he_so_ve = data["he_so_noi_bat"].sort_values()
     fig, ax = plt.subplots(figsize=(8, 6))
     ax.barh(he_so_ve.index, he_so_ve.values,
@@ -189,9 +189,7 @@ with col2:
 st.divider()
 
 if st.button("🔍 Dự đoán thu nhập", type="primary", use_container_width=True):
-    # =======================================================
-    # LỚP KIỂM TRA LOGIC ĐẦU VÀO (INPUT VALIDATION) - giữ nguyên
-    # =======================================================
+    # LỚP KIỂM TRA LOGIC ĐẦU VÀO (INPUT VALIDATION) 
     loi_logic = []
     canh_bao = []
 
@@ -224,9 +222,7 @@ if st.button("🔍 Dự đoán thu nhập", type="primary", use_container_width=
         for cb in canh_bao:
             st.warning(f"⚠️ Cảnh báo: {cb} Kết quả dự đoán chỉ mang tính tham khảo.")
 
-    # =======================================================
     # PHẦN DỰ ĐOÁN CỦA AI (chỉ chạy khi vượt qua lớp kiểm tra)
-    # =======================================================
     input_df = pd.DataFrame([{
         'age': age,
         'workclass': workclass,
