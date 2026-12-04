@@ -52,7 +52,7 @@ def huan_luyen_mo_hinh():
     X_train[cot_so] = scaler.fit_transform(X_train[cot_so])
     X_test[cot_so] = scaler.transform(X_test[cot_so])
 
-    # [MỚI] Mốc so sánh: đoán toàn bộ là <=50K
+    # Mốc so sánh: đoán toàn bộ là <=50K
     diem_co_so = (y_test == 0).mean()
 
     # ---------- Mô hình 1: Logistic Regression ----------
@@ -61,7 +61,7 @@ def huan_luyen_mo_hinh():
     du_doan_lor = model_lor.predict(X_test)
 
     # ---------- Mô hình 2: KNN ----------
-    # [CẬP NHẬT] Chọn k bằng cross-validation trên tập Train (thay vì gán cứng k=15)
+    #Chọn k bằng cross-validation trên tập Train (thay vì gán cứng k=15)
     # Danh sách k được mở rộng để thấy được đỉnh của đường cong
     danh_sach_k = [1, 3, 5, 7, 9, 11, 13, 15, 17, 21, 25, 31]
     diem_cv = []
@@ -78,7 +78,7 @@ def huan_luyen_mo_hinh():
     du_doan_knn = model_knn.predict(X_test)
 
     # ---------- Mô hình 3: MLP ----------
-    # [CẬP NHẬT] max_iter tăng từ 30 lên 300 cho mạng đủ thời gian học
+    # max_iter tăng từ 30 lên 300 cho mạng đủ thời gian học
     model_mlp = MLPClassifier(
         hidden_layer_sizes=(64, 32), activation='relu',
         max_iter=300, early_stopping=True, random_state=42
@@ -86,7 +86,7 @@ def huan_luyen_mo_hinh():
     model_mlp.fit(X_train, y_train)
     du_doan_mlp = model_mlp.predict(X_test)
 
-    # [MỚI] Gom điểm Accuracy và F1 lớp >50K của 3 mô hình vào một bảng
+    # Gom điểm Accuracy và F1 lớp >50K của 3 mô hình vào một bảng
     ten_knn = f"KNN (k={k_tot_nhat})"
     bang_diem = pd.DataFrame({
         'Mô hình': ["MLP - Mạng nơ-ron", "Logistic Regression", ten_knn],
@@ -102,7 +102,7 @@ def huan_luyen_mo_hinh():
         ]
     })
 
-    # [MỚI] Hệ số Logistic Regression: 8 đặc trưng tăng và 8 đặc trưng giảm khả năng thu nhập cao nhất
+    # Hệ số Logistic Regression: 8 đặc trưng tăng và 8 đặc trưng giảm khả năng thu nhập cao nhất
     he_so = pd.Series(model_lor.coef_[0], index=X.columns).sort_values()
     he_so_noi_bat = pd.concat([he_so.head(8), he_so.tail(8)])
 
@@ -161,10 +161,12 @@ with col1:
     hours_per_week = st.slider("Số giờ làm/tuần (hours-per-week)", 1, 99, 40)
     workclass = st.selectbox("Loại hình công việc (workclass)", data["lua_chon"]["workclass"])
     occupation = st.selectbox("Nghề nghiệp (occupation)", data["lua_chon"]["occupation"])
-    sex = st.selectbox("Giới tính (sex)", data["lua_chon"]["sex"])
+    sex = st.selectbox("Giới tính (sex)", data["lua_chon"]["sex"],
+                       index=data["lua_chon"]["sex"].index("Male"))
 
 with col2:
-    marital_status = st.selectbox("Tình trạng hôn nhân (marital-status)", data["lua_chon"]["marital-status"])
+    marital_status = st.selectbox("Tình trạng hôn nhân (marital-status)", data["lua_chon"]["marital-status"],
+                                  index=data["lua_chon"]["marital-status"].index("Married-civ-spouse"))
     relationship = st.selectbox("Vai trò gia đình (relationship)", data["lua_chon"]["relationship"])
     race = st.selectbox("Chủng tộc (race)", data["lua_chon"]["race"])
     native_country = st.selectbox(
