@@ -6,7 +6,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.neural_network import MLPClassifier
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import accuracy_score, f1_score  # [CẬP NHẬT] thêm f1_score
-
+import matplotlib.pyplot as plt  # [CẬP NHẬT] vẽ biểu đồ hệ số dạng thanh ngang
 st.set_page_config(page_title="Dự đoán Thu nhập - Adult Census", page_icon="💰", layout="centered")
 
 # show_spinner: hiện thông báo chờ khi huấn luyện lần đầu (KNN chạy cross-validation nên hơi lâu)
@@ -52,7 +52,7 @@ def huan_luyen_mo_hinh():
     X_train[cot_so] = scaler.fit_transform(X_train[cot_so])
     X_test[cot_so] = scaler.transform(X_test[cot_so])
 
-    # Mốc so sánh: đoán toàn bộ là <=50K
+    # [MỚI] Mốc so sánh: đoán toàn bộ là <=50K
     diem_co_so = (y_test == 0).mean()
 
     # ---------- Mô hình 1: Logistic Regression ----------
@@ -61,7 +61,7 @@ def huan_luyen_mo_hinh():
     du_doan_lor = model_lor.predict(X_test)
 
     # ---------- Mô hình 2: KNN ----------
-    #Chọn k bằng cross-validation trên tập Train (thay vì gán cứng k=15)
+    # [CẬP NHẬT] Chọn k bằng cross-validation trên tập Train (thay vì gán cứng k=15)
     # Danh sách k được mở rộng để thấy được đỉnh của đường cong
     danh_sach_k = [1, 3, 5, 7, 9, 11, 13, 15, 17, 21, 25, 31]
     diem_cv = []
@@ -78,7 +78,7 @@ def huan_luyen_mo_hinh():
     du_doan_knn = model_knn.predict(X_test)
 
     # ---------- Mô hình 3: MLP ----------
-    # max_iter tăng từ 30 lên 300 cho mạng đủ thời gian học
+    # [CẬP NHẬT] max_iter tăng từ 30 lên 300 cho mạng đủ thời gian học
     model_mlp = MLPClassifier(
         hidden_layer_sizes=(64, 32), activation='relu',
         max_iter=300, early_stopping=True, random_state=42
@@ -86,7 +86,7 @@ def huan_luyen_mo_hinh():
     model_mlp.fit(X_train, y_train)
     du_doan_mlp = model_mlp.predict(X_test)
 
-    # Gom điểm Accuracy và F1 lớp >50K của 3 mô hình vào một bảng
+    # [MỚI] Gom điểm Accuracy và F1 lớp >50K của 3 mô hình vào một bảng
     ten_knn = f"KNN (k={k_tot_nhat})"
     bang_diem = pd.DataFrame({
         'Mô hình': ["MLP - Mạng nơ-ron", "Logistic Regression", ten_knn],
@@ -102,7 +102,7 @@ def huan_luyen_mo_hinh():
         ]
     })
 
-    # Hệ số Logistic Regression: 8 đặc trưng tăng và 8 đặc trưng giảm khả năng thu nhập cao nhất
+    # [MỚI] Hệ số Logistic Regression: 8 đặc trưng tăng và 8 đặc trưng giảm khả năng thu nhập cao nhất
     he_so = pd.Series(model_lor.coef_[0], index=X.columns).sort_values()
     he_so_noi_bat = pd.concat([he_so.head(8), he_so.tail(8)])
 
@@ -138,9 +138,18 @@ with st.expander("📊 Xem đánh giá chất lượng 3 mô hình (trên tập 
         f"{data['diem_co_so'] * 100:.2f}% nhưng F1 lớp >50K bằng 0. "
         f"Vì dữ liệu mất cân bằng nên cần nhìn cả F1 của lớp >50K, không chỉ accuracy."
     )
-    st.markdown("**16 đặc trưng ảnh hưởng mạnh nhất đến thu nhập >50K (hệ số Logistic Regression)**")
-    st.caption("Cột dương: làm tăng khả năng thu nhập >50K. Cột âm: làm giảm.")
-    st.bar_chart(data["he_so_noi_bat"])
+    # [CẬP NHẬT] Tiêu đề đúng với cách chọn: 8 hệ số dương lớn nhất + 8 hệ số âm lớn nhất
+    st.markdown("**8 đặc trưng làm tăng và 8 đặc trưng làm giảm khả năng thu nhập >50K nhiều nhất (hệ số Logistic Regression)**")
+    st.caption("Thanh xanh: làm tăng khả năng thu nhập >50K. Thanh đỏ: làm giảm.")
+    # [CẬP NHẬT] Thanh ngang, sắp xếp theo giá trị, hiện đủ tên đặc trưng (thay cho st.bar_chart)
+    he_so_ve = data["he_so_noi_bat"].sort_values()
+    fig, ax = plt.subplots(figsize=(8, 6))
+    ax.barh(he_so_ve.index, he_so_ve.values,
+            color=['#C44E52' if v < 0 else '#55A868' for v in he_so_ve.values])
+    ax.axvline(0, color='black', linewidth=0.8)
+    ax.set_xlabel('Hệ số Logistic Regression')
+    fig.tight_layout()
+    st.pyplot(fig)
 
 ten_model = st.selectbox("Chọn mô hình AI sử dụng:", list(data["models"].keys()))
 model_dang_dung = data["models"][ten_model]
